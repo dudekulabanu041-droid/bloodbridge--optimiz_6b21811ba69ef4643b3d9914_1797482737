@@ -1,0 +1,27 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BloodBridgeDynamoDBLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:*:table/BloodBridge_Users",
+        "arn:aws:dynamodb:us-east-1:*:table/BloodBridge_Users/index/*",
+        "arn:aws:dynamodb:us-east-1:*:table/BloodBridge_BloodInventory",
+        "arn:aws:dynamodb:us-east-1:*:table/BloodBridge_BloodRequests",
+        "arn:aws:dynamodb:us-east-1:*:table/BloodBridge_BloodRequests/index/*",
+        "arn:aws:dynamodb:us-east-1:*:table/BloodBridge_Donations",
+        "arn:aws:dynamodb:us-east-1:*:table/BloodBridge_Notifications"
+      ]
+    }
+  ]
+}

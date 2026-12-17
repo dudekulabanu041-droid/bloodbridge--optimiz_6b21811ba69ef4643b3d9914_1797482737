@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Recipient Dashboard | BloodBridge{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Recipient Dashboard</h1>
+      <p class="text-muted mb-0">Search available blood units and track your submitted requests.</p>
+    </div>
+    <a href="{{ url_for('requests.list_or_create_page') }}" class="btn btn-bb">
+      <i class="bi bi-plus-circle me-1"></i>New Blood Request
+    </a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="bb-card bb-stat-card p-3">
+        <div class="small text-muted fw-semibold">Total Requests</div>
+        <div class="fs-3 fw-bold">{{ counts.total }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="bb-card bb-stat-card p-3">
+        <div class="small text-muted fw-semibold">Pending</div>
+        <div class="fs-3 fw-bold text-warning">{{ counts.pending }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="bb-card bb-stat-card p-3">
+        <div class="small text-muted fw-semibold">Approved / Fulfilled</div>
+        <div class="fs-3 fw-bold text-success">{{ counts.approved + counts.fulfilled }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="bb-card bb-stat-card p-3">
+        <div class="small text-muted fw-semibold">Emergency Requests</div>
+        <div class="fs-3 fw-bold text-danger">{{ counts.emergency }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blood Search -->
+  <div class="bb-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <h2 class="h5 fw-bold mb-0">Search Blood Availability</h2>
+      <form method="GET" action="{{ url_for('recipient.dashboard') }}" class="d-flex gap-2">
+        <select name="blood_group" class="form-select form-select-sm">
+          <option value="">All Blood Groups</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if selected_group == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-bb btn-sm">Search</button>
+        {% if selected_group %}
+          <a href="{{ url_for('recipient.dashboard') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="row g-3">
+      {% for item in filtered_inventory %}
+        <div class="col-6 col-md-3">
+          <div class="blood-group-tile p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="blood-group-badge">{{ item.blood_group }}</span>
+              {% if item.units_available > 0 %}
+                <span class="badge bg-success">Available</span>
+              {% else %}
+                <span class="badge bg-secondary">Unavailable</span>
+              {% endif %}
+            </div>
+            <div class="fs-4 fw-bold">{{ item.units_available }} unit(s)</div>
+            <div class="small text-muted">
+              {% if item.nearest_expiry %}Expiry: {{ item.nearest_expiry }}{% else %}No active stock{% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Request History -->
+  <div class="bb-card p-4">
+    <h2 class="h5 fw-bold mb-3">My Blood Request History</h2>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Blood Group</th>
+            <th>Units</th>
+            <th>Hospital</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Admin Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in my_requests %}
+            <tr class="{% if req.is_emergency %}emergency-row{% endif %}">
+              <td class="fw-semibold small">{{ req.request_id }}</td>
+              <td><span class="blood-group-badge">{{ req.blood_group }}</span></td>
+              <td>{{ req.units_requested }}</td>
+              <td>
+                <div>{{ req.hospital_name }}</div>
+                <small class="text-muted">{{ req.created_at[:10] }}</small>
+              </td>
+              <td>
+                {% if req.is_emergency %}
+                  <span class="badge bg-danger">Emergency</span>
+                {% else %}
+                  <span class="badge bg-secondary">Normal</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if req.status == 'Pending' %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% elif req.status == 'Approved' %}
+                  <span class="badge bg-primary">Approved</span>
+                {% elif req.status == 'Fulfilled' %}
+                  <span class="badge bg-success">Fulfilled</span>
+                {% else %}
+                  <span class="badge bg-secondary">Rejected</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ req.admin_notes or '-' }}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">
+                You have not submitted any blood requests yet.
+                <a href="{{ url_for('requests.list_or_create_page') }}" class="text-danger fw-semibold">Submit one now</a>.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

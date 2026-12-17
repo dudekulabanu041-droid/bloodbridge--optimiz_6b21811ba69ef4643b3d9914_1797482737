@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Manage Donors & Recipients | BloodBridge{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Manage Donors &amp; Recipients</h1>
+      <p class="text-muted mb-0">
+        {{ donor_count }} Donor(s) &bull; {{ recipient_count }} Recipient(s)
+      </p>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="bb-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('admin.manage_donors') }}" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Search Name / Email / City</label>
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search users..." data-table-search="usersTable">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Role</label>
+        <select name="role" class="form-select form-select-sm">
+          <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All (Donors &amp; Recipients)</option>
+          <option value="donor" {% if role_filter == 'donor' %}selected{% endif %}>Donors Only</option>
+          <option value="recipient" {% if role_filter == 'recipient' %}selected{% endif %}>Recipients Only</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Blood Group</label>
+        <select name="blood_group" class="form-select form-select-sm">
+          <option value="">All Blood Groups</option>
+          {% for bg in blood_groups %}
+            <option value="{{ bg }}" {% if blood_filter == bg %}selected{% endif %}>{{ bg }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-bb btn-sm w-100">Apply</button>
+        <a href="{{ url_for('admin.manage_donors') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Users Table -->
+  <div class="bb-card p-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="usersTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Blood Group</th>
+            <th>Contact</th>
+            <th>Status / Availability</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ u.full_name }}</div>
+                <small class="text-muted">{{ u.email }}</small>
+              </td>
+              <td>
+                <span class="badge {% if u.role == 'donor' %}bg-danger{% else %}bg-primary{% endif %} text-uppercase">{{ u.role }}</span>
+              </td>
+              <td>
+                {% if u.blood_group %}
+                  <span class="blood-group-badge">{{ u.blood_group }}</span>
+                {% else %}
+                  <span class="text-muted small">N/A</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                <div>{{ u.phone }}</div>
+                <div class="text-muted">{{ u.city or '-' }}</div>
+              </td>
+              <td>
+                {% if u.is_active %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+                {% if u.role == 'donor' %}
+                  <div class="small text-muted mt-1">{{ u.availability_status or 'Available' }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex flex-wrap gap-2">
+                  {% if u.role == 'donor' %}
+                    <button type="button" class="btn btn-bb btn-sm" data-bs-toggle="modal" data-bs-target="#donateModal-{{ u.user_id }}">
+                      Record Donation
+                    </button>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=u.user_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                      {{ 'Deactivate' if u.is_active else 'Activate' }}
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+
+            {% if u.role == 'donor' %}
+              <div class="modal fade" id="donateModal-{{ u.user_id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                  <div class="modal-content">
+                    <form method="POST" action="{{ url_for('admin.record_donation', donor_id=u.user_id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <div class="modal-header">
+                        <h5 class="modal-title">Record Donation &mdash; {{ u.full_name }} ({{ u.blood_group }})</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body">
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Units Donated</label>
+                          <input type="number" name="units_donated" min="1" max="5" value="1" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Donation Date</label>
+                          <input type="date" name="donation_date" value="{{ today_str }}" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Blood Bag Expiry Date</label>
+                          <input type="date" name="expiry_date" value="{{ default_expiry }}" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label fw-semibold">Donation Center</label>
+                          <input type="text" name="center_name" value="BloodBridge Main Center" class="form-control">
+                        </div>
+                        <div class="mb-0">
+                          <label class="form-label fw-semibold">Notes</label>
+                          <input type="text" name="notes" placeholder="Optional medical screening notes" class="form-control">
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-bb">Save Donation &amp; Add Stock</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No users found matching your criteria.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

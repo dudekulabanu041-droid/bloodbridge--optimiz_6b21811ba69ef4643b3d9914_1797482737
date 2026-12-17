@@ -1,0 +1,157 @@
+/* BloodBridge Custom Theme - Red, White & Light Grey */
+:root {
+  --bb-red: #c81e2b;
+  --bb-red-dark: #9e131e;
+  --bb-red-soft: #fff1f2;
+  --bb-bg: #f4f6f8;
+  --bb-surface: #ffffff;
+  --bb-border: #e5e7eb;
+  --bb-text: #1f2937;
+  --bb-muted: #6b7280;
+}
+
+body {
+  background-color: var(--bb-bg);
+  color: var(--bb-text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar */
+.bb-navbar {
+  background: linear-gradient(90deg, var(--bb-red-dark), var(--bb-red));
+  box-shadow: 0 2px 10px rgba(158, 19, 30, 0.22);
+}
+
+.bb-navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.bb-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-weight: 500;
+  border-radius: 0.375rem;
+  padding: 0.45rem 0.75rem !important;
+  transition: background-color 0.2s ease;
+}
+
+.bb-navbar .nav-link:hover,
+.bb-navbar .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff !important;
+}
+
+/* Hero Section */
+.bb-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #fff5f5 65%, #fde8ea 100%);
+  border-bottom: 1px solid var(--bb-border);
+}
+
+.bb-badge-pill {
+  background-color: var(--bb-red-soft);
+  color: var(--bb-red);
+  border: 1px solid #fecdd3;
+  font-weight: 600;
+}
+
+/* Cards & Blood Group Tiles */
+.bb-card {
+  background-color: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.bb-stat-card {
+  border-left: 4px solid var(--bb-red);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.bb-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.blood-group-tile {
+  border: 1px solid var(--bb-border);
+  border-radius: 0.75rem;
+  background: var(--bb-surface);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.blood-group-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--bb-red);
+}
+
+.blood-group-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--bb-red-soft);
+  color: var(--bb-red-dark);
+  border: 1px solid #fecdd3;
+  font-weight: 700;
+}
+
+/* Emergency Highlight */
+.emergency-banner {
+  background: linear-gradient(90deg, #fff1f2 0%, #ffe4e6 100%);
+  border: 1px solid #fda4af;
+  border-left: 5px solid var(--bb-red);
+}
+
+.emergency-row {
+  background-color: #fff5f5 !important;
+}
+
+/* Notifications Dropdown */
+.notif-dropdown {
+  width: 340px;
+  max-width: 92vw;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.notif-unread {
+  background-color: #fff5f5;
+  border-left: 3px solid var(--bb-red);
+}
+
+/* Buttons & Tables */
+.btn-bb {
+  background-color: var(--bb-red);
+  border-color: var(--bb-red);
+  color: #ffffff;
+}
+
+.btn-bb:hover {
+  background-color: var(--bb-red-dark);
+  border-color: var(--bb-red-dark);
+  color: #ffffff;
+}
+
+.table thead th {
+  background-color: #f8fafc;
+  color: #374151;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bb-footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--bb-border);
+  color: var(--bb-muted);
+}
