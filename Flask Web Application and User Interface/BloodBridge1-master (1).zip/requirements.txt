@@ -1,7 +1,0 @@
-Flask==3.1.0
-Flask-WTF==1.2.2
-WTForms==3.2.1
-boto3==1.35.99
-python-dotenv==1.0.1
-gunicorn==23.0.0
-pytest==8.3.4
